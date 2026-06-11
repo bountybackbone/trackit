@@ -14,10 +14,10 @@
 Track'it est un tableau de bord minimaliste avec un design glassmorphisme pour gérer tes candidatures en recherche d'emploi ou d'alternance.
 
 **Vue Kanban**  
-![kanban](https://raw.githubusercontent.com/TON_PSEUDO/trackit/main/preview-kanban.png)
+![kanban](https://raw.githubusercontent.com/bountybackbone/trackit/main/preview-kanban.png)
 
 **Vue Liste**  
-![liste](https://raw.githubusercontent.com/TON_PSEUDO/trackit/main/preview-liste.png)
+![liste](https://raw.githubusercontent.com/bountybackbone/trackit/main/preview-liste.png)
 
 ---
 
@@ -39,7 +39,7 @@ Track'it est un tableau de bord minimaliste avec un design glassmorphisme pour g
 
 ### Option A — Utilisation locale (clé USB / PC)
 
-1. Télécharge le fichier [`trackit.html`](https://github.com/TON_PSEUDO/trackit/releases/latest/download/trackit.html)
+1. Télécharge le fichier [`trackit.html`](https://github.com/bountybackbone/trackit/releases/latest/download/trackit.html)
 2. Ouvre-le dans n'importe quel navigateur moderne (Chrome, Firefox, Edge, Safari)
 3. C'est tout ✓
 
@@ -48,7 +48,7 @@ Track'it est un tableau de bord minimaliste avec un design glassmorphisme pour g
 
 ### Option B — Utilisation en ligne (GitHub Pages)
 
-👉 [**trackit.netlify.app**](https://TON_PSEUDO.github.io/trackit) *(remplace par ton URL une fois GitHub Pages activé)*
+👉 [**trackit.netlify.app**](https://bountybackbone.github.io/trackit) *(remplace par ton URL une fois GitHub Pages activé)*
 
 ---
 
@@ -59,7 +59,7 @@ Les candidatures sont stockées dans `localStorage`, indépendamment du fichier 
 
 ### Si tu utilises la version locale
 
-1. Télécharge le nouveau `trackit.html` depuis la page [Releases](https://github.com/TON_PSEUDO/trackit/releases)
+1. Télécharge le nouveau `trackit.html` depuis la page [Releases](https://github.com/bountybackbone/trackit/releases)
 2. Remplace l'ancien fichier par le nouveau
 3. Ouvre-le — tes données sont toujours là ✓
 
@@ -110,7 +110,7 @@ Ce fichier JSON est lisible, tu peux le versionner, l'envoyer par mail ou le met
 ## Contribution
 
 Les issues et PR sont les bienvenues.  
-Si tu trouves un bug ou tu as une idée de fonctionnalité → ouvre une [Issue](https://github.com/TON_PSEUDO/trackit/issues).
+Si tu trouves un bug ou tu as une idée de fonctionnalité → ouvre une [Issue](https://github.com/bountybackbone/trackit/issues).
 
 ---
 

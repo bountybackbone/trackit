@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Track'it</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-grad:linear-gradient(135deg,#e8eaf6 0%,#deeef9 50%,#e4f3ed 100%);
+  --blob1:#AFA9EC;--blob2:#85B7EB;--blob3:#9FE1CB;
+  --glass:rgba(255,255,255,0.55);
+  --glass-b:rgba(255,255,255,0.85);
+  --card-bg:rgba(255,255,255,0.72);
+  --card-b:rgba(255,255,255,0.9);
+  --text:#1a1a2e;--text-m:rgba(26,26,46,0.45);--text-s:rgba(26,26,46,0.65);
+  --accent:#534AB7;--accent-l:rgba(83,74,183,0.12);--accent-h:#4540a0;
+  --radius:14px;--radius-sm:8px;--radius-pill:20px;
+  --shadow:0 2px 16px rgba(83,74,183,0.08);
+  --border:0.5px solid rgba(255,255,255,0.85);
+  --border-inner:0.5px solid rgba(26,26,46,0.08);
+  --btn-bg:rgba(255,255,255,0.6);
+  --input-bg:rgba(255,255,255,0.7);
+}
+[data-theme="dark"]{
+  --bg-grad:linear-gradient(135deg,#181824 0%,#151e30 50%,#121e1a 100%);
+  --blob1:#3C3489;--blob2:#0C447C;--blob3:#085041;
+  --glass:rgba(30,30,50,0.6);
+  --glass-b:rgba(255,255,255,0.1);
+  --card-bg:rgba(40,40,65,0.7);
+  --card-b:rgba(255,255,255,0.08);
+  --text:#e8e8f0;--text-m:rgba(232,232,240,0.4);--text-s:rgba(232,232,240,0.6);
+  --accent:#8880e0;--accent-l:rgba(136,128,224,0.15);--accent-h:#9f99e8;
+  --shadow:0 2px 16px rgba(0,0,0,0.3);
+  --border:0.5px solid rgba(255,255,255,0.1);
+  --border-inner:0.5px solid rgba(255,255,255,0.07);
+  --btn-bg:rgba(255,255,255,0.08);
+  --input-bg:rgba(255,255,255,0.07);
+}
+
+html{font-size:16px}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:1rem;color:var(--text);background:var(--bg-grad);transition:background 0.3s,color 0.3s}
+
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:0.45;pointer-events:none;z-index:0;transition:background 0.4s}
+.b1{width:500px;height:500px;background:var(--blob1);top:-150px;left:-120px}
+.b2{width:380px;height:380px;background:var(--blob2);bottom:-100px;right:-80px}
+.b3{width:280px;height:280px;background:var(--blob3);top:35%;left:52%}
+
+.app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;padding:20px 40px;gap:16px;overflow:hidden;max-width:1400px;margin:0 auto;width:100%}
+
+/* GLASS MIXIN */
+.glass{background:var(--glass);border:var(--border);border-radius:var(--radius);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+
+/* TOPBAR */
+.topbar{padding:12px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.logo-mark{width:38px;height:38px;border-radius:10px;background:var(--accent-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app-name{font-size:18px;font-weight:600;color:var(--text);letter-spacing:-0.01em}
+.app-sub{font-size:12px;color:var(--text-m)}
+.sep{flex:1}
+.topbar-right{display:flex;align-items:center;gap:10px}
+
+.btn{background:var(--btn-bg);border:0.5px solid rgba(83,74,183,0.2);border-radius:var(--radius-sm);padding:9px 16px;font-size:14px;font-weight:500;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background 0.15s,color 0.15s;white-space:nowrap;font-family:inherit}
+.btn:hover{background:rgba(255,255,255,0.85)}
+[data-theme="dark"] .btn:hover{background:rgba(255,255,255,0.15)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary{background:var(--accent);color:#fff;border-color:transparent}
+.btn-primary:hover{background:var(--accent-h)}
+.btn-icon{padding:9px;border-radius:var(--radius-sm)}
+
+/* VIEW TOGGLE */
+.view-toggle{display:flex;background:var(--btn-bg);border:var(--border-inner);border-radius:var(--radius-sm);overflow:hidden}
+.vt-btn{padding:8px 14px;font-size:13px;color:var(--text-m);cursor:pointer;border:none;background:transparent;display:flex;align-items:center;gap:5px;transition:background 0.15s,color 0.15s;font-family:inherit}
+.vt-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vt-btn.active{background:var(--accent);color:#fff;border-radius:calc(var(--radius-sm) - 1px)}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex-shrink:0}
+.stat{padding:16px 20px}
+.stat-n{font-size:28px;font-weight:600;color:var(--text)}
+.stat-l{font-size:13px;color:var(--text-m);margin-top:3px}
+
+/* TOOLBAR */
+.toolbar{padding:10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap}
+.search-wrap{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;background:var(--input-bg);border:0.5px solid rgba(83,74,183,0.15);border-radius:var(--radius-sm);padding:9px 14px}
+.search-wrap svg{width:16px;height:16px;stroke:var(--text-m);fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.search-input{background:transparent;border:none;outline:none;font-size:14px;color:var(--text);width:100%;font-family:inherit}
+.search-input::placeholder{color:var(--text-m)}
+.filter-select{background:var(--btn-bg);border:0.5px solid rgba(83,74,183,0.15);border-radius:var(--radius-pill);padding:8px 14px;font-size:13px;color:var(--text-s);cursor:pointer;outline:none;font-family:inherit}
+
+/* KANBAN */
+.kanban-wrap{flex:1;overflow:hidden;padding:14px}
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;height:100%}
+.kcol{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.khead{font-size:11px;color:var(--text-m);text-transform:uppercase;letter-spacing:0.07em;display:flex;align-items:center;gap:6px;padding:4px 6px;flex-shrink:0;font-weight:600}
+.kdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.kcol-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px;padding-bottom:4px}
+.kcol-body::-webkit-scrollbar{width:3px}
+.kcol-body::-webkit-scrollbar-thumb{background:rgba(83,74,183,0.2);border-radius:3px}
+
+.kcard{background:var(--card-bg);border:0.5px solid var(--card-b);border-left:3px solid var(--kcard-accent,#888780);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:11px 13px;cursor:pointer;transition:background 0.15s,box-shadow 0.15s,transform 0.12s;user-select:none;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.kcard:hover{background:rgba(255,255,255,0.95);box-shadow:0 4px 14px rgba(0,0,0,0.10);transform:translateY(-2px)}
+[data-theme="dark"] .kcard{box-shadow:0 1px 6px rgba(0,0,0,0.2)}
+[data-theme="dark"] .kcard:hover{background:rgba(60,60,95,0.9);box-shadow:0 4px 16px rgba(0,0,0,0.35)}
+.kcard.dragging{opacity:0.35;transform:scale(0.97);box-shadow:none}
+.kcard.drag-over{border-left-color:var(--accent)!important;background:var(--accent-l)}
+.kcard.urgent .kco::after{content:'⚑';font-size:10px;color:#E24B4A;margin-left:6px}
+.kco{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpos{font-size:12px;color:var(--text-m);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kfooter{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.ktag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:var(--radius-pill);font-weight:500}
+.tag-a{background:rgba(99,153,34,0.16);color:#3B6D11}
+.tag-c{background:rgba(55,138,221,0.16);color:#185FA5}
+.tag-s{background:rgba(186,117,23,0.16);color:#854F0B}
+.tag-cdd{background:rgba(212,83,126,0.16);color:#993556}
+[data-theme="dark"] .tag-a{background:rgba(99,153,34,0.22);color:#C0DD97}
+[data-theme="dark"] .tag-c{background:rgba(55,138,221,0.22);color:#85B7EB}
+[data-theme="dark"] .tag-s{background:rgba(186,117,23,0.22);color:#FAC775}
+[data-theme="dark"] .tag-cdd{background:rgba(212,83,126,0.22);color:#ED93B1}
+.kdate{font-size:11px;color:var(--text-m);font-variant-numeric:tabular-nums}
+.empty-col{text-align:center;padding:28px 8px;color:var(--text-m);font-size:13px;opacity:.7}
+
+/* LIST VIEW */
+.list-wrap{flex:1;overflow-y:auto;padding:0 2px 14px}
+.list-wrap::-webkit-scrollbar{width:4px}
+.list-wrap::-webkit-scrollbar-thumb{background:rgba(83,74,183,0.2);border-radius:4px}
+.list-table{width:100%;border-collapse:collapse}
+.list-table thead tr{border-bottom:1.5px solid rgba(83,74,183,0.12)}
+.list-table th{font-size:11px;font-weight:600;color:var(--text-m);text-transform:uppercase;letter-spacing:0.07em;padding:10px 16px;text-align:left;white-space:nowrap}
+.list-table td{padding:0;font-size:14px;color:var(--text);vertical-align:middle}
+.list-table td .td-inner{padding:11px 16px;display:flex;align-items:center;height:100%}
+.list-table tbody tr{cursor:pointer;transition:background 0.12s;border-bottom:0.5px solid rgba(26,26,46,0.06)}
+.list-table tbody tr:last-child{border-bottom:none}
+.list-table tbody tr:nth-child(even){background:rgba(83,74,183,0.025)}
+[data-theme="dark"] .list-table tbody tr:nth-child(even){background:rgba(255,255,255,0.03)}
+.list-table tbody tr:hover{background:rgba(83,74,183,0.06)!important}
+[data-theme="dark"] .list-table tbody tr:hover{background:rgba(136,128,224,0.12)!important}
+.list-table tbody tr td:first-child .td-inner{border-left:3px solid var(--lrow-accent,#888780);padding-left:13px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px;border-radius:var(--radius-pill);font-weight:500}
+.list-empty{text-align:center;padding:48px;color:var(--text-m);font-size:14px}
+
+/* COLOR PICKER POPUP — fixed portal, positioned via JS */
+.color-popup{display:none;position:fixed;background:rgba(255,255,255,0.96);border:0.5px solid rgba(200,200,220,0.8);border-radius:14px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:14px;flex-wrap:wrap;gap:8px;width:196px;z-index:500;box-shadow:0 8px 32px rgba(83,74,183,0.18)}
+[data-theme="dark"] .color-popup{background:rgba(28,28,50,0.97);border-color:rgba(255,255,255,0.14)}
+.color-popup.open{display:flex}
+.color-popup-label{font-size:11px;font-weight:600;color:var(--text-m);width:100%;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px}
+.cswatch{width:34px;height:34px;border-radius:50%;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;border:2.5px solid transparent;flex-shrink:0;outline:none}
+.cswatch:hover{transform:scale(1.18)}
+.cswatch.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(83,74,183,0.2)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,26,46,0.2);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;padding:16px}
+.overlay.active{display:flex}
+.modal{background:rgba(255,255,255,0.9);border:0.5px solid rgba(255,255,255,0.95);border-radius:var(--radius);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(83,74,183,0.15)}
+[data-theme="dark"] .modal{background:rgba(28,28,48,0.92);border-color:rgba(255,255,255,0.1)}
+.modal-header{padding:18px 24px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:var(--border-inner)}
+.modal-title{font-size:17px;font-weight:600;color:var(--text)}
+.close-btn{background:none;border:none;cursor:pointer;color:var(--text-m);font-size:22px;line-height:1;padding:2px 8px;border-radius:6px}
+.close-btn:hover{background:rgba(0,0,0,0.06)}
+.modal-body{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-size:11px;font-weight:500;color:var(--text-s);text-transform:uppercase;letter-spacing:0.04em}
+input[type=text],input[type=date],input[type=email],input[type=url],select,textarea{background:var(--input-bg);border:0.5px solid rgba(83,74,183,0.2);border-radius:var(--radius-sm);padding:10px 13px;font-size:14px;color:var(--text);outline:none;width:100%;font-family:inherit;transition:border-color 0.15s}
+input:focus,select:focus,textarea:focus{border-color:rgba(83,74,183,0.5);background:rgba(255,255,255,0.9)}
+[data-theme="dark"] input:focus,[data-theme="dark"] select:focus,[data-theme="dark"] textarea:focus{background:rgba(255,255,255,0.08)}
+textarea{resize:vertical;min-height:80px}
+.modal-footer{padding:15px 24px 18px;display:flex;justify-content:flex-end;gap:10px;border-top:var(--border-inner)}
+
+/* DETAIL */
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:var(--border-inner)}
+.detail-row:last-child{border-bottom:none}
+.detail-key{font-size:13px;color:var(--text-m);min-width:120px}
+.detail-val{font-size:14px;color:var(--text);text-align:right;word-break:break-word}
+.detail-notes{font-size:13px;color:var(--text-s);line-height:1.7;background:rgba(255,255,255,0.4);padding:12px 14px;border-radius:var(--radius-sm);border:var(--border-inner)}
+[data-theme="dark"] .detail-notes{background:rgba(255,255,255,0.05)}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,0.92);border:var(--border);border-radius:var(--radius-pill);padding:10px 22px;font-size:14px;color:var(--text);backdrop-filter:blur(12px);z-index:200;opacity:0;transition:opacity 0.25s;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow)}
+[data-theme="dark"] .toast{background:rgba(35,35,60,0.95)}
+.toast.show{opacity:1}
+
+/* THEME BTN */
+.theme-btn{background:var(--btn-bg);border:0.5px solid rgba(83,74,183,0.2);border-radius:var(--radius-sm);padding:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.15s}
+.theme-btn:hover{background:rgba(255,255,255,0.85)}
+[data-theme="dark"] .theme-btn:hover{background:rgba(255,255,255,0.15)}
+.theme-btn svg{width:17px;height:17px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="glass topbar">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+    </div>
+    <div>
+      <div class="app-name">Track'it <span style="font-size:11px;font-weight:400;color:var(--text-m);background:var(--accent-l);padding:2px 8px;border-radius:20px;vertical-align:middle;letter-spacing:0.02em">v1.0</span></div>
+      <div class="app-sub">suivi de candidatures</div>
+    </div>
+    <div class="sep"></div>
+    <div class="topbar-right">
+      <div class="view-toggle">
+        <button class="vt-btn active" id="vt-kanban" onclick="setView('kanban')">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>
+          Kanban
+        </button>
+        <button class="vt-btn" id="vt-list" onclick="setView('list')">
+          <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Liste
+        </button>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" title="Changer le thème">
+        <svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+      </button>
+      <button class="theme-btn" onclick="toggleColorPicker(event)" title="Couleur du fond" id="color-btn">
+          <svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22C6.5 22 2 17.5 2 12c0-.7.4-6 6-8.5"/><path d="M10 17c.5 2 2.5 4 5 3"/></svg>
+        </button>
+      <button class="btn" onclick="openImport()">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importer
+      </button>
+      <button class="btn" onclick="exportData()">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exporter
+      </button>
+      <button class="btn btn-primary" onclick="openAdd()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Ajouter
+      </button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="glass stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">Candidatures</div></div>
+    <div class="glass stat"><div class="stat-n" id="s-entretiens">0</div><div class="stat-l">Entretiens</div></div>
+    <div class="glass stat"><div class="stat-n" id="s-taux">—</div><div class="stat-l">Taux de réponse</div></div>
+    <div class="glass stat"><div class="stat-n" id="s-relance">0</div><div class="stat-l">À relancer</div></div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="glass toolbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="searchInput" placeholder="Rechercher…" oninput="render()" />
+    </div>
+    <select class="filter-select" id="filterContrat" onchange="render()">
+      <option value="">Tous contrats</option>
+      <option value="Alternance">Alternance</option>
+      <option value="Stage">Stage</option>
+      <option value="CDI">CDI</option>
+      <option value="CDD">CDD</option>
+    </select>
+    <select class="filter-select" id="filterStatut" onchange="render()">
+      <option value="">Tous statuts</option>
+      <option value="À envoyer">À envoyer</option>
+      <option value="Envoyée">Envoyée</option>
+      <option value="En cours">En cours</option>
+      <option value="Entretien">Entretien</option>
+      <option value="Refus">Refus</option>
+    </select>
+  </div>
+
+  <!-- KANBAN VIEW -->
+  <div class="glass kanban-wrap" id="view-kanban">
+    <div class="kanban" id="kanban"></div>
+  </div>
+
+  <!-- LIST VIEW -->
+  <div class="glass list-wrap hidden" id="view-list">
+    <table class="list-table">
+      <thead>
+        <tr>
+          <th>Entreprise</th>
+          <th>Poste</th>
+          <th>Contrat</th>
+          <th>Statut</th>
+          <th>Ville</th>
+          <th>Date</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="list-body"></tbody>
+    </table>
+    <div class="list-empty hidden" id="list-empty">Aucune candidature trouvée.</div>
+  </div>
+
+</div>
+
+<!-- COLOR PICKER PORTAL — attached to body to avoid overflow clipping -->
+<div id="color-picker" class="color-popup">
+  <div class="color-popup-label">Couleur du fond</div>
+</div>
+
+<!-- MODAL AJOUT/EDIT -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Nouvelle candidature</div>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId" />
+      <div class="field-row">
+        <div class="field"><label>Entreprise *</label><input type="text" id="f-entreprise" placeholder="Ex : Capgemini" /></div>
+        <div class="field"><label>Poste *</label><input type="text" id="f-poste" placeholder="Ex : Admin AD" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Contrat</label>
+          <select id="f-contrat"><option>Alternance</option><option>Stage</option><option>CDI</option><option>CDD</option></select>
+        </div>
+        <div class="field"><label>Statut</label>
+          <select id="f-statut">
+            <option value="À envoyer">À envoyer</option>
+            <option value="Envoyée">Envoyée</option>
+            <option value="En cours">En cours</option>
+            <option value="Entretien">Entretien</option>
+            <option value="Refus">Refus</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Date d'envoi</label><input type="date" id="f-date" /></div>
+        <div class="field"><label>Ville</label><input type="text" id="f-ville" placeholder="Lyon" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Contact</label><input type="text" id="f-contact" placeholder="Nom ou e-mail" /></div>
+        <div class="field"><label>Source</label><input type="text" id="f-source" placeholder="LinkedIn, réseau…" /></div>
+      </div>
+      <div class="field"><label>Lien de l'offre</label><input type="url" id="f-lien" placeholder="https://…" /></div>
+      <div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Impressions, points à préparer…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEntry()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="d-titre"></div>
+        <div style="font-size:11px;color:var(--text-m);margin-top:2px" id="d-sous"></div>
+      </div>
+      <button class="close-btn" onclick="closeDetail()">×</button>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="deleteEntry()" style="color:#E24B4A;border-color:rgba(226,75,74,0.2)">Supprimer</button>
+      <div style="flex:1"></div>
+      <button class="btn" onclick="closeDetail()">Fermer</button>
+      <button class="btn btn-primary" onclick="editFromDetail()">Modifier</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT -->
+<div class="overlay" id="importOverlay">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">Importer</div>
+      <button class="close-btn" onclick="closeImport()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-s);line-height:1.6">Sélectionne un fichier <strong>.json</strong> exporté depuis Track'it. Les données actuelles seront remplacées.</p>
+      <div class="field"><label>Fichier JSON</label><input type="file" id="importFile" accept=".json" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeImport()">Annuler</button>
+      <button class="btn btn-primary" onclick="doImport()">Importer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUTS = ['À envoyer','Envoyée','En cours','Entretien','Refus'];
+const DOT_COLORS = {'À envoyer':'#888780','Envoyée':'#378ADD','En cours':'#BA7517','Entretien':'#639922','Refus':'#E24B4A'};
+const STATUS_BG = {'À envoyer':'rgba(136,135,128,0.12)','Envoyée':'rgba(55,138,221,0.12)','En cours':'rgba(186,117,23,0.12)','Entretien':'rgba(99,153,34,0.12)','Refus':'rgba(226,75,74,0.12)'};
+const TAG_CLS = {Alternance:'tag-a',CDI:'tag-c',Stage:'tag-s',CDD:'tag-cdd'};
+const APP_VERSION = '1.0.0';
+const LS_KEY = 'trackit_v2';
+const LS_KEYS_LEGACY = ['trackit_v1']; // anciennes clés à migrer
+
+let data = [];
+let currentDetailId = null;
+let currentView = 'kanban';
+let dragId = null;
+let dragOverStatut = null;
+
+function migrate(){
+  // Si données déjà en v2, rien à faire
+  if(localStorage.getItem(LS_KEY)) return;
+  // Migration depuis clés legacy
+  for(const old of LS_KEYS_LEGACY){
+    const raw=localStorage.getItem(old);
+    if(raw){ try{ const d=JSON.parse(raw); if(Array.isArray(d)){ localStorage.setItem(LS_KEY,raw); localStorage.removeItem(old); return; } }catch(e){} }
+  }
+}
+function load(){ migrate(); try{ data=JSON.parse(localStorage.getItem(LS_KEY))||[]; }catch(e){ data=[]; } }
+function save(){ localStorage.setItem(LS_KEY,JSON.stringify(data)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(s){ if(!s) return ''; const d=new Date(s); return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}); }
+function fmtDateLong(s){ if(!s) return ''; const d=new Date(s); return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}); }
+
+function getFiltered(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  const fc=document.getElementById('filterContrat').value;
+  const fs=document.getElementById('filterStatut').value;
+  return data.filter(d=>{
+    const mq=!q||d.entreprise.toLowerCase().includes(q)||d.poste.toLowerCase().includes(q)||(d.ville||'').toLowerCase().includes(q);
+    const mc=!fc||d.contrat===fc;
+    const ms=!fs||d.statut===fs;
+    return mq&&mc&&ms;
+  });
+}
+
+function isUrgent(d){ if(d.statut!=='Envoyée'||!d.date) return false; return (Date.now()-new Date(d.date).getTime())/86400000>=7; }
+
+function setView(v){
+  currentView=v;
+  document.getElementById('view-kanban').classList.toggle('hidden',v!=='kanban');
+  document.getElementById('view-list').classList.toggle('hidden',v!=='list');
+  document.getElementById('vt-kanban').classList.toggle('active',v==='kanban');
+  document.getElementById('vt-list').classList.toggle('active',v==='list');
+  // hide filter statut on kanban (columns are the statuts)
+  document.getElementById('filterStatut').style.display = v==='kanban'?'none':'';
+  render();
+}
+
+function render(){
+  updateStats(getFiltered());
+  if(currentView==='kanban') renderKanban();
+  else renderList();
+}
+
+function updateStats(filtered){
+  const total=filtered.length;
+  const entretiens=filtered.filter(d=>d.statut==='Entretien').length;
+  const rep=filtered.filter(d=>['En cours','Entretien','Refus'].includes(d.statut)).length;
+  const taux=data.length>0?Math.round(rep/data.length*100)+'%':'—';
+  const relance=data.filter(d=>isUrgent(d)).length;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-entretiens').textContent=entretiens;
+  document.getElementById('s-taux').textContent=taux;
+  document.getElementById('s-relance').textContent=relance;
+}
+
+/* ---- KANBAN ---- */
+function renderKanban(){
+  const filtered=getFiltered();
+  const kb=document.getElementById('kanban');
+  kb.innerHTML='';
+  STATUTS.forEach(s=>{
+    const cards=filtered.filter(d=>d.statut===s);
+    const col=document.createElement('div');
+    col.className='kcol';
+    col.dataset.statut=s;
+
+    const head=document.createElement('div');
+    head.className='khead';
+    head.innerHTML=`<div class="kdot" style="background:${DOT_COLORS[s]}"></div>${esc(s)}<span style="margin-left:auto;opacity:.6">${cards.length}</span>`;
+    col.appendChild(head);
+
+    const body=document.createElement('div');
+    body.className='kcol-body';
+    body.dataset.statut=s;
+
+    body.addEventListener('dragover',e=>{ e.preventDefault(); body.classList.add('drag-active'); dragOverStatut=s; });
+    body.addEventListener('dragleave',()=>{ body.classList.remove('drag-active'); });
+    body.addEventListener('drop',e=>{ e.preventDefault(); body.classList.remove('drag-active'); dropCard(s); });
+
+    if(cards.length===0){
+      const em=document.createElement('div');
+      em.className='empty-col';
+      em.textContent='Aucune';
+      body.appendChild(em);
+    } else {
+      cards.forEach(d=>{ body.appendChild(makeCard(d)); });
+    }
+    col.appendChild(body);
+
+    kb.appendChild(col);
+  });
+}
+
+function makeCard(d){
+  const div=document.createElement('div');
+  const accent=DOT_COLORS[d.statut]||'#888780';
+  div.className='kcard'+(isUrgent(d)?' urgent':'');
+  div.dataset.id=d.id;
+  div.draggable=true;
+  div.style.setProperty('--kcard-accent',accent);
+  div.innerHTML=`<div class="kco">${esc(d.entreprise)}</div><div class="kpos">${esc(d.poste)}</div><div class="kfooter"><span class="ktag ${TAG_CLS[d.contrat]||'tag-a'}">${esc(d.contrat)}</span><span class="kdate">${fmtDate(d.date)}</span></div>`;
+  div.addEventListener('dragstart',e=>{ dragId=d.id; div.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+  div.addEventListener('dragend',()=>{ dragId=null; div.classList.remove('dragging'); document.querySelectorAll('.kcol-body').forEach(b=>b.classList.remove('drag-active')); });
+  div.addEventListener('click',()=>openDetail(d.id));
+  return div;
+}
+
+function dropCard(targetStatut){
+  if(!dragId||!targetStatut) return;
+  const entry=data.find(d=>d.id===dragId);
+  if(entry && entry.statut!==targetStatut){ entry.statut=targetStatut; save(); render(); showToast('Statut mis à jour : '+targetStatut); }
+}
+
+/* ---- LIST ---- */
+function renderList(){
+  const filtered=getFiltered();
+  const tbody=document.getElementById('list-body');
+  const empty=document.getElementById('list-empty');
+  tbody.innerHTML='';
+  if(filtered.length===0){ empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  filtered.forEach(d=>{
+    const tr=document.createElement('tr');
+    tr.onclick=()=>openDetail(d.id);
+    const dotColor=DOT_COLORS[d.statut]||'#888';
+    const bgColor=STATUS_BG[d.statut]||'rgba(0,0,0,0.05)';
+    tr.style.setProperty('--lrow-accent',dotColor);
+    tr.innerHTML=`
+      <td><div class="td-inner" style="font-weight:600">${esc(d.entreprise)}</div></td>
+      <td><div class="td-inner">${esc(d.poste)}</div></td>
+      <td><div class="td-inner"><span class="ktag ${TAG_CLS[d.contrat]||'tag-a'}">${esc(d.contrat)}</span></div></td>
+      <td><div class="td-inner"><span class="status-pill" style="background:${bgColor};color:${dotColor}"><span style="width:6px;height:6px;border-radius:50%;background:${dotColor};display:inline-block;flex-shrink:0"></span>${esc(d.statut)}</span></div></td>
+      <td><div class="td-inner">${esc(d.ville||'—')}</div></td>
+      <td><div class="td-inner" style="font-variant-numeric:tabular-nums">${fmtDate(d.date)||'—'}</div></td>
+      <td><div class="td-inner" style="color:var(--text-m)">${esc(d.source||'—')}</div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ---- MODAL ADD ---- */
+function openAdd(preStatut){
+  document.getElementById('modalTitle').textContent='Nouvelle candidature';
+  document.getElementById('editId').value='';
+  ['entreprise','poste','ville','contact','source','lien','notes'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-contrat').value='Alternance';
+  document.getElementById('f-statut').value=preStatut||'À envoyer';
+  document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('modalOverlay').classList.add('active');
+  setTimeout(()=>document.getElementById('f-entreprise').focus(),100);
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('active'); }
+
+function saveEntry(){
+  const entreprise=document.getElementById('f-entreprise').value.trim();
+  const poste=document.getElementById('f-poste').value.trim();
+  if(!entreprise||!poste){ showToast('Entreprise et poste requis.'); return; }
+  const id=document.getElementById('editId').value||uid();
+  const entry={id,entreprise,poste,
+    contrat:document.getElementById('f-contrat').value,
+    statut:document.getElementById('f-statut').value,
+    date:document.getElementById('f-date').value,
+    ville:document.getElementById('f-ville').value.trim(),
+    contact:document.getElementById('f-contact').value.trim(),
+    source:document.getElementById('f-source').value.trim(),
+    lien:document.getElementById('f-lien').value.trim(),
+    notes:document.getElementById('f-notes').value.trim()
+  };
+  const idx=data.findIndex(d=>d.id===id);
+  if(idx>=0) data[idx]=entry; else data.unshift(entry);
+  save(); closeModal(); render();
+  showToast(idx>=0?'Candidature mise à jour.':'Candidature ajoutée.');
+}
+
+/* ---- DETAIL ---- */
+function openDetail(id){
+  const d=data.find(x=>x.id===id);
+  if(!d) return;
+  currentDetailId=id;
+  document.getElementById('d-titre').textContent=d.entreprise;
+  document.getElementById('d-sous').textContent=d.poste+' · '+d.contrat;
+  const rows=[['Statut','statut'],['Date d\'envoi','date'],['Ville','ville'],['Contact','contact'],['Source','source']];
+  let html='<div style="display:flex;flex-direction:column;gap:0">';
+  rows.forEach(([k,f])=>{
+    const v=f==='date'&&d[f]?fmtDateLong(d[f]):d[f];
+    if(v) html+=`<div class="detail-row"><div class="detail-key">${k}</div><div class="detail-val">${esc(v)}</div></div>`;
+  });
+  html+='</div>';
+  if(d.lien) html+=`<div style="margin-top:4px"><a href="${esc(d.lien)}" target="_blank" style="font-size:12px;color:var(--accent)">Voir l'offre →</a></div>`;
+  if(d.notes) html+=`<div class="field" style="margin-top:4px"><label>Notes</label><div class="detail-notes">${esc(d.notes)}</div></div>`;
+  document.getElementById('detail-body').innerHTML=html;
+  document.getElementById('detailOverlay').classList.add('active');
+}
+function closeDetail(){ document.getElementById('detailOverlay').classList.remove('active'); currentDetailId=null; }
+
+function editFromDetail(){
+  const d=data.find(x=>x.id===currentDetailId);
+  if(!d) return;
+  closeDetail();
+  document.getElementById('modalTitle').textContent='Modifier';
+  document.getElementById('editId').value=d.id;
+  document.getElementById('f-entreprise').value=d.entreprise;
+  document.getElementById('f-poste').value=d.poste;
+  document.getElementById('f-contrat').value=d.contrat;
+  document.getElementById('f-statut').value=d.statut;
+  document.getElementById('f-date').value=d.date||'';
+  document.getElementById('f-ville').value=d.ville||'';
+  document.getElementById('f-contact').value=d.contact||'';
+  document.getElementById('f-source').value=d.source||'';
+  document.getElementById('f-lien').value=d.lien||'';
+  document.getElementById('f-notes').value=d.notes||'';
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function deleteEntry(){
+  if(!currentDetailId) return;
+  if(!confirm('Supprimer cette candidature ?')) return;
+  data=data.filter(d=>d.id!==currentDetailId);
+  save(); closeDetail(); render();
+  showToast('Candidature supprimée.');
+}
+
+/* ---- EXPORT/IMPORT ---- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='trackit_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  URL.revokeObjectURL(url); showToast('Export téléchargé.');
+}
+function openImport(){ document.getElementById('importOverlay').classList.add('active'); }
+function closeImport(){ document.getElementById('importOverlay').classList.remove('active'); }
+function doImport(){
+  const file=document.getElementById('importFile').files[0];
+  if(!file){ showToast('Aucun fichier sélectionné.'); return; }
+  const reader=new FileReader();
+  reader.onload=e=>{ try{ const imp=JSON.parse(e.target.result); if(!Array.isArray(imp)) throw 0; data=imp; save(); closeImport(); render(); showToast(imp.length+' candidature(s) importée(s).'); }catch{ showToast('Fichier invalide.'); } };
+  reader.readAsText(file);
+}
+
+/* ---- THEME ---- */
+function toggleTheme(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',dark?'light':'dark');
+  localStorage.setItem('trackit_theme',dark?'light':'dark');
+  updateThemeIcon(!dark);
+  applyPalette(currentPalette);
+}
+function updateThemeIcon(isDark){
+  const icon=document.getElementById('theme-icon');
+  if(isDark) icon.innerHTML='<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  else icon.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>';
+}
+
+/* ---- COLOR PICKER ---- */
+const PALETTES = [
+  {label:'Lavande',  light:['#e8eaf6','#deeef9','#e4f3ed'], dark:['#181824','#151e30','#121e1a'], b:['#AFA9EC','#85B7EB','#9FE1CB'], swatch:'#c5c2f0'},
+  {label:'Pêche',    light:['#fdf0e8','#fde8e0','#fdf5ec'], dark:['#221810','#2a1810','#1e1408'], b:['#F0997B','#FAC775','#F5C4B3'], swatch:'#f0b08a'},
+  {label:'Rose',     light:['#fdeef4','#fce8f0','#fdf0f5'], dark:['#22101a','#2a1020','#1e0c14'], b:['#ED93B1','#F4C0D1','#D4537E'], swatch:'#ed93b1'},
+  {label:'Menthe',   light:['#e4f5ef','#dff5e8','#e8f7f2'], dark:['#0e1e18','#0c1e14','#101e18'], b:['#9FE1CB','#5DCAA5','#1D9E75'], swatch:'#5dcaa5'},
+  {label:'Ciel',     light:['#e6f1fb','#dde8f8','#e8f2fc'], dark:['#0e1828','#0c1828','#0e1c30'], b:['#85B7EB','#B5D4F4','#378ADD'], swatch:'#85b7eb'},
+  {label:'Sable',    light:['#f5f2ea','#f0ece0','#f5f0e8'], dark:['#1e1c14','#201e10','#1a1810'], b:['#D3D1C7','#FAC775','#B4B2A9'], swatch:'#d3c8a0'},
+  {label:'Violet',   light:['#ede8fa','#e4ddf8','#f0eafc'], dark:['#16101e','#14102a','#120e20'], b:['#AFA9EC','#7F77DD','#534AB7'], swatch:'#7f77dd'},
+  {label:'Neutre',   light:['#f4f4f6','#eeeef2','#f0f0f4'], dark:['#18181e','#141418','#121214'], b:['#B4B2A9','#D3D1C7','#888780'], swatch:'#b4b2a9'},
+];
+let currentPalette = parseInt(localStorage.getItem('trackit_palette')||'0');
+
+function buildColorPicker(){
+  const picker=document.getElementById('color-picker');
+  PALETTES.forEach((p,i)=>{
+    const sw=document.createElement('button');
+    sw.className='cswatch'+(i===currentPalette?' active':'');
+    sw.title=p.label;
+    sw.style.background=p.swatch;
+    sw.onclick=(e)=>{ e.stopPropagation(); applyPalette(i); };
+    picker.appendChild(sw);
+  });
+}
+
+function applyPalette(i){
+  currentPalette=i;
+  localStorage.setItem('trackit_palette',i);
+  const p=PALETTES[i];
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const grads=isDark?p.dark:p.light;
+  const grad=`linear-gradient(135deg,${grads[0]} 0%,${grads[1]} 50%,${grads[2]} 100%)`;
+  document.body.style.background=grad;
+  document.documentElement.style.setProperty('--blob1',p.b[0]);
+  document.documentElement.style.setProperty('--blob2',p.b[1]);
+  document.documentElement.style.setProperty('--blob3',p.b[2]);
+  document.querySelectorAll('.cswatch').forEach((sw,j)=>sw.classList.toggle('active',j===i));
+  closeColorPicker();
+}
+
+function toggleColorPicker(e){
+  e.stopPropagation();
+  const picker=document.getElementById('color-picker');
+  if(picker.classList.contains('open')){ closeColorPicker(); return; }
+  const btn=document.getElementById('color-btn');
+  const r=btn.getBoundingClientRect();
+  picker.style.top=(r.bottom+8)+'px';
+  picker.style.right=(window.innerWidth-r.right)+'px';
+  picker.classList.add('open');
+}
+function closeColorPicker(){ document.getElementById('color-picker').classList.remove('open'); }
+
+/* ---- TOAST ---- */
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---- INIT ---- */
+['modalOverlay','detailOverlay','importOverlay'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){ if(e.target===this) this.classList.remove('active'); });
+});
+document.addEventListener('click',function(e){
+  const btn=document.getElementById('color-btn');
+  const picker=document.getElementById('color-picker');
+  if(btn&&!btn.contains(e.target)&&picker&&!picker.contains(e.target)) closeColorPicker();
+});
+
+const savedTheme=localStorage.getItem('trackit_theme')||'light';
+document.documentElement.setAttribute('data-theme',savedTheme);
+updateThemeIcon(savedTheme==='dark');
+
+buildColorPicker();
+applyPalette(currentPalette);
+
+load();
+setView('kanban');
+</script>
+</body>
+</html>
